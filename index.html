@@ -60,6 +60,7 @@ body.ns .dare i{font-size:26px;font-style:normal;font-weight:800;font-family:"Ba
       <span class="stat"><b id="s-streak">0</b>dagar övat</span>
       <span class="stat"><b id="s-learned">0</b>fraser sitter</span>
     </div>
+    <p id="synch" style="font-size:12.5px;margin:10px 2px 0;min-height:1em"></p>
     <button class="go" id="go"><span id="go-t">Starta dagens pass</span><small id="go-s">10 frågor · cirka 3 minuter</small></button>
     <button class="go2" id="pron">Uttalsträning<small>Säg frasen, få poäng och feedback per stavelse</small></button>
   </div>
@@ -89,6 +90,7 @@ details li{margin:6px 0}
 .tg{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
 .tg input{width:22px;height:22px;accent-color:#5b1640}
 .io{display:flex;gap:8px;flex-wrap:wrap}
+#ghtok{width:100%;margin-top:6px;font:16px Inter,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;min-height:44px}
 textarea{width:100%;margin-top:8px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
 </style>
 <main class="wrap" id="home">
@@ -115,8 +117,15 @@ textarea{width:100%;margin-top:8px;font:14px/1.4 ui-monospace,monospace;border-r
     <label class="tg"><input type="checkbox" id="scr"> Visa burmesisk skrift</label>
   </details>
   <details style="margin-top:12px">
-    <summary>Flytta eller spara framsteg</summary>
-    <p class="hint">Kopiera dina framsteg som text och klistra in dem i appen på en annan plats, till exempel i GitHub-versionen.</p>
+    <summary>Synka framsteg</summary>
+    <div id="sync" hidden>
+      <p class="hint">Dina framsteg sparas i en hemlig gist på ditt GitHub-konto, så att datorn och telefonen delar samma framsteg. Nyckeln sparas bara på den här enheten och aldrig i koden.</p>
+      <input type="password" id="ghtok" placeholder="GitHub-nyckel (ghp_…)" autocomplete="off" spellcheck="false">
+      <div class="io"><button class="tog" id="ghgo">Koppla</button><button class="tog" id="ghoff" hidden>Koppla från den här enheten</button></div>
+      <p class="hint" id="ghst"></p>
+    </div>
+    <p class="hint" id="nosync" hidden>Automatisk synk mellan enheter finns i GitHub-versionen av appen.</p>
+    <p class="hint">Reserv: kopiera framstegen som text och klistra in dem någon annanstans.</p>
     <div class="io"><button class="tog" id="exp">Kopiera mina framsteg</button><button class="tog" id="imp">Klistra in framsteg</button></div>
     <textarea id="iot" hidden rows="5" placeholder="Klistra in texten här"></textarea>
     <div class="io"><button class="tog" id="impgo" hidden>Importera</button></div>
@@ -265,8 +274,10 @@ try{const l=JSON.parse(localStorage.getItem("bur-v1")||"null");if(l&&l.v===1)S=O
 S.scen=S.scen||{};
 let docRef=null,saving=false,again=false,saveT=null;
 function save(){
+  S.updated=Date.now();
   try{localStorage.setItem("bur-v1",JSON.stringify(S))}catch(e){}
   clearTimeout(saveT);saveT=setTimeout(push,1200);
+  if(typeof ghSchedule==="function")ghSchedule();
 }
 async function push(){
   if(!docRef)return;
@@ -602,6 +613,66 @@ document.addEventListener("click",e=>{
 $("go").onclick=start;
 $("quit").onclick=()=>{sess=null;scn=null;pr=null;show("home")};
 $("pron").onclick=()=>startPron(pronList());
+/* ---------- Synk via hemlig GitHub-gist (bara i GitHub-versionen) ---------- */
+const GFILE="burmesiska-framsteg.json",GH={tok:null,id:null,ready:false,busy:false,again:false,t:null};
+try{GH.tok=localStorage.getItem("bur-gh-token");GH.id=localStorage.getItem("bur-gh-gist")}catch(e){}
+function setSync(m){$("ghst").textContent=m;$("synch").textContent=GH.tok?m:""}
+async function gh(path,opt={}){
+  const r=await fetch("https://api.github.com"+path,Object.assign({},opt,{cache:"no-store",headers:Object.assign({"Accept":"application/vnd.github+json","Authorization":"Bearer "+GH.tok,"X-GitHub-Api-Version":"2022-11-28"},opt.body?{"Content-Type":"application/json"}:{})}));
+  if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+async function ghFind(){
+  if(GH.id)return GH.id;
+  for(let p=1;p<=5&&!GH.id;p++){const list=await gh(`/gists?per_page=100&page=${p}`);const g=list.find(x=>x.files&&x.files[GFILE]);if(g)GH.id=g.id;if(list.length<100)break}
+  if(!GH.id){const g=await gh("/gists",{method:"POST",body:JSON.stringify({description:"Burmesiska: framsteg (sparas automatiskt av appen)",public:false,files:{[GFILE]:{content:JSON.stringify(S)}}})});GH.id=g.id}
+  try{localStorage.setItem("bur-gh-gist",GH.id)}catch(e){}
+  return GH.id;
+}
+function mergeState(a,b){ // a = den här enheten, b = molnet. Inget som övats försvinner.
+  const o=Object.assign({},b,a);
+  o.cards=Object.assign({},b.cards||{});
+  for(const [id,c] of Object.entries(a.cards||{})){const d=o.cards[id];if(!d||(c.s||0)>(d.s||0)||((c.s||0)===(d.s||0)&&(a.updated||0)>=(b.updated||0)))o.cards[id]=c}
+  o.xp=Math.max(a.xp||0,b.xp||0);o.days=Math.max(a.days||0,b.days||0);o.last=Math.max(a.last||0,b.last||0);
+  o.scen=Object.assign({},b.scen||{});for(const [k,v] of Object.entries(a.scen||{}))o.scen[k]=Math.max(v||0,o.scen[k]||0);
+  o.pron=Object.assign({},b.pron||{});for(const [k,v] of Object.entries(a.pron||{})){const w=o.pron[k];o.pron[k]=!w?v:{best:Math.max(v.best||0,w.best||0),last:(v.n||0)>=(w.n||0)?v.last:w.last,n:Math.max(v.n||0,w.n||0)}}
+  o.updated=Math.max(a.updated||0,b.updated||0);
+  return o;
+}
+async function ghPull(){
+  if(!GH.tok||inFrame)return;
+  setSync("Synkar…");
+  try{
+    await ghFind();
+    const g=await gh("/gists/"+GH.id),f=g.files&&g.files[GFILE];
+    if(f){let txt=f.content;if(f.truncated)txt=await (await fetch(f.raw_url)).text();
+      let remote=null;try{remote=JSON.parse(txt)}catch(e){}
+      if(remote&&remote.v===1){S=mergeState(S,remote);try{localStorage.setItem("bur-v1",JSON.stringify(S))}catch(e){}if(!$("home").hidden)renderHome()}}
+    GH.ready=true;await ghPush();
+  }catch(e){
+    if(e.status===404&&GH.id){GH.id=null;try{localStorage.removeItem("bur-gh-gist")}catch(x){}return ghPull()}
+    setSync(e.status===401?"Nyckeln fungerar inte. Skapa en ny och koppla igen.":"Kunde inte synka just nu. Försöker igen när du har nät.");
+  }
+}
+function ghSchedule(){if(!GH.tok||!GH.ready)return;clearTimeout(GH.t);GH.t=setTimeout(ghPush,2500)}
+async function ghPush(){
+  if(!GH.tok||!GH.ready||!GH.id)return;
+  if(GH.busy){GH.again=true;return}
+  GH.busy=true;clearTimeout(GH.t);GH.t=null;
+  try{await gh("/gists/"+GH.id,{method:"PATCH",body:JSON.stringify({files:{[GFILE]:{content:JSON.stringify(S)}}})});
+    setSync("Synkat "+new Date().toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"}))}
+  catch(e){setSync(e.status===401?"Nyckeln fungerar inte. Skapa en ny och koppla igen.":"Väntar på nät, synkar senare.")}
+  GH.busy=false;if(GH.again){GH.again=false;ghPush()}
+}
+function syncUI(){$("sync").hidden=inFrame;$("nosync").hidden=!inFrame;$("ghtok").hidden=!!GH.tok;$("ghgo").hidden=!!GH.tok;$("ghoff").hidden=!GH.tok;if(!GH.tok&&!inFrame)setSync("")}
+$("ghgo").onclick=()=>{const t=$("ghtok").value.trim();if(!/^(ghp_|github_pat_)\w{20,}/.test(t)){$("ghst").textContent="Det ser inte ut som en GitHub-nyckel. Den börjar med ghp_.";return}
+  GH.tok=t;GH.id=null;try{localStorage.setItem("bur-gh-token",t);localStorage.removeItem("bur-gh-gist")}catch(e){}
+  $("ghtok").value="";syncUI();ghPull()};
+$("ghoff").onclick=()=>{GH.tok=null;GH.id=null;GH.ready=false;try{localStorage.removeItem("bur-gh-token");localStorage.removeItem("bur-gh-gist")}catch(e){}syncUI();$("ghst").textContent="Frånkopplad. Framstegen finns kvar i gisten och på den här enheten."};
+addEventListener("online",()=>{if(GH.tok)ghPull()});
+document.addEventListener("visibilitychange",()=>{if(!GH.tok)return;if(document.visibilityState==="hidden"){if(GH.t)ghPush()}else ghPull()});
+syncUI();if(GH.tok&&!inFrame)ghPull();
+
 /* Export och import av framsteg */
 $("exp").onclick=()=>{
   const txt=JSON.stringify({app:"burmesiska",v:1,saved:new Date().toISOString(),S});

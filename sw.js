@@ -1,6 +1,6 @@
 // Offline-stöd: sparar appen och allt ljud i telefonen första gången den öppnas.
 // Höj VERSION när filer ändras, så hämtas de nya.
-const VERSION="burmesiska-v1";
+const VERSION="burmesiska-v2";
 const FILES=[
 "./",
 "index.html",
