@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burmesiska</title>
+<meta name="claude:search" content="A small mobile app for learning spoken Burmese from Swedish, focused on pronunciation rather than reading. Themed phrase decks, role-play dialogues with family members, listening questions and spaced repetition, plus a pronunciation trainer where you record yourself and get a score with per-syllable feedback on rhythm, pitch and sound compared with a reference voice. Romanization is shown large with optional Burmese script, on a golden pagoda-yellow and deep plum design. Similar to Duolingo, Anki or a pronunciation coach app.">
+<meta name="theme-color" content="#f3b324">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Burmesiska">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;600;700&family=Padauk:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170a13);--ink:light-dark(#24101c,#fbeee6);--mute:light-dark(#7a6170,#bba3b0);--gold:#f3b324;--plum:light-dark(#5b1640,#e7a6cb);--plumbg:#5b1640;--red:#e5432d;--ok:#1f8a5b;--panel:light-dark(#fbf3e1,#26111f);--line:light-dark(#efe2c8,#3a1d30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Inter,sans-serif;line-height:1.05;margin:0}
+.my{font-family:Padauk,"Noto Sans Myanmar","Myanmar Sangam MN","Myanmar Text",sans-serif;line-height:1.7}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--gold);color:#2a0e22;padding:22px 0 26px;position:relative;overflow:hidden}
+.hero .big{font-size:clamp(54px,17vw,92px);line-height:1.25;margin:4px 0 0;color:#5b1640;font-weight:700}
+.hero h1{font-size:34px}
+.hero p{margin:6px 0 0;font-size:15px;max-width:34em}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.stat{background:#fff6dc;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.stat b{font-size:17px;margin-right:4px}
+.go{display:block;width:100%;margin-top:18px;background:#5b1640;color:#fff;font-weight:700;font-size:18px;padding:16px;border-radius:18px}
+.go small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.pag{position:absolute;right:-18px;top:6px;width:150px;opacity:.18;pointer-events:none}
+.go2{display:block;width:100%;margin-top:10px;background:transparent;border:2px solid #5b1640;color:#2a0e22;font-weight:700;font-size:17px;padding:12px;border-radius:18px}
+.go2 small{display:block;font-weight:400;font-size:13px}
+body.ns .q.my,body.ns .opt .s,body.ns .bub .my,body.ns .row .my,body.ns .dare .my,body.ns #reveal .my{display:none}
+body.ns .rom{font-family:"Baloo 2",Inter,sans-serif;font-size:32px;font-style:normal;font-weight:800;color:var(--ink);line-height:1.15;margin-top:0}
+body.ns .opt.my{font-family:Inter,sans-serif;padding:12px 16px}
+body.ns .opt .r{font-size:19px;font-style:normal;color:var(--ink);font-weight:600}
+body.ns .row .rr{font-size:21px;font-style:normal;font-weight:700;color:var(--ink);font-family:"Baloo 2",Inter,sans-serif}
+body.ns .dare i{font-size:26px;font-style:normal;font-weight:800;font-family:"Baloo 2",Inter,sans-serif}
+</style>
+<header class="hero" id="home-hero">
+  <svg class="pag" viewBox="0 0 100 140" aria-hidden="true"><path fill="#5b1640" d="M50 0l3 14 4 10-3 6 6 8-3 6 8 10-4 6 10 12-5 6 14 14H20l14-14-5-6 10-12-4-6 8-10-3-6 6-8-3-6 4-10z"/><rect x="10" y="110" width="80" height="10" fill="#5b1640"/><rect x="2" y="124" width="96" height="14" fill="#5b1640"/></svg>
+  <div class="wrap">
+    <h1>Burmesiska</h1>
+    <div class="big my" lang="my">မြန်မာစကား</div>
+    <p>Korta pass, en sak i taget. Lär dig fraserna du faktiskt kommer använda vid middagsbordet.</p>
+    <div class="stats">
+      <span class="stat"><b id="s-xp">0</b>XP</span>
+      <span class="stat"><b id="s-streak">0</b>dagar övat</span>
+      <span class="stat"><b id="s-learned">0</b>fraser sitter</span>
+    </div>
+    <button class="go" id="go"><span id="go-t">Starta dagens pass</span><small id="go-s">10 frågor · cirka 3 minuter</small></button>
+    <button class="go2" id="pron">Uttalsträning<small>Säg frasen, få poäng och feedback per stavelse</small></button>
+  </div>
+</header>
+
+<style>
+main{padding:22px 0 40px}
+.sec{margin-bottom:26px}
+.sec h2{font-size:24px;margin:0 0 12px}
+.decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.deck{background:var(--panel);text-align:left;padding:14px;border-radius:18px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.deck.on{border-color:var(--plum)}
+.deck .g{width:44px;height:44px;border-radius:50%;background:var(--plumbg);color:var(--gold);display:grid;place-items:center;font-size:24px;line-height:1}
+.deck h3{font-size:19px;margin-top:4px}
+.deck span{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:6px}
+.hint{font-size:13px;color:var(--mute);margin:10px 2px 0}
+.scenes{display:grid;gap:10px}
+.scene{background:var(--plumbg);color:#fff;text-align:left;padding:16px;border-radius:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.scene h3{font-size:21px}
+.scene span{font-size:13.5px;opacity:.85}
+.scene b{background:var(--gold);color:#2a0e22;border-radius:999px;padding:4px 12px;font-size:13px}
+details{background:var(--panel);border-radius:16px;padding:12px 16px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details li{margin:6px 0}
+.tg{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.tg input{width:22px;height:22px;accent-color:#5b1640}
+.io{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;margin-top:8px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+</style>
+<main class="wrap" id="home">
+  <section class="sec">
+    <h2>Rollspel</h2>
+    <div class="scenes" id="scenes"></div>
+    <p class="hint">Familjen säger något, du väljer vad du svarar. Rösten läser upp båda sidor.</p>
+  </section>
+  <section class="sec">
+    <h2>Teman</h2>
+    <div class="decks" id="decks"></div>
+    <p class="hint">Tryck på ett tema för att se fraserna. Dagens pass blandar repetition med upp till fem nya fraser från teman du valt.</p>
+  </section>
+  <details>
+    <summary>Om uttal och romanisering</summary>
+    <ul>
+      <li>Burmesiska har fyra toner: låg, hög, knarrig och avhuggen. Romaniseringen visar dem inte, så lyssna och härma. Tryck på <b>Långsamt</b> för att höra varje stavelse tydligt.</li>
+      <li><b>ky</b> låter ungefär som svenskt <b>tj</b> (kyay zu ≈ "tjej-zo").</li>
+      <li><b>h</b> efter en konsonant (hta, pha) betyder en pust luft, som i engelskans "top".</li>
+      <li><b>deh / teh</b> i slutet uttalas ungefär som "de" i "det", kort och avhugget.</li>
+      <li>Som man avslutar du artigt med <span class="my" lang="my">ခင်ဗျာ</span> <i>khin-bya</i>. Kvinnor säger <span class="my" lang="my">ရှင်</span> <i>shin</i>.</li>
+    </ul>
+    <p class="hint" id="audio-src"></p>
+    <label class="tg"><input type="checkbox" id="scr"> Visa burmesisk skrift</label>
+  </details>
+  <details style="margin-top:12px">
+    <summary>Flytta eller spara framsteg</summary>
+    <p class="hint">Kopiera dina framsteg som text och klistra in dem i appen på en annan plats, till exempel i GitHub-versionen.</p>
+    <div class="io"><button class="tog" id="exp">Kopiera mina framsteg</button><button class="tog" id="imp">Klistra in framsteg</button></div>
+    <textarea id="iot" hidden rows="5" placeholder="Klistra in texten här"></textarea>
+    <div class="io"><button class="tog" id="impgo" hidden>Importera</button></div>
+    <p class="hint" id="iomsg"></p>
+  </details>
+</main>
+
+<style>
+.ses{min-height:100vh;display:flex;flex-direction:column;padding-block:14px 24px}
+.top{display:flex;align-items:center;gap:12px}
+.x{background:var(--panel);width:44px;flex:none;font-size:20px;display:grid;place-items:center}
+.x svg{width:22px;height:22px}
+.prog{flex:1;height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.combo{font-weight:800;color:var(--red);font-size:14px;min-width:3.5em;text-align:right}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+.kind{font-size:13px;font-weight:700;color:var(--plum);margin-bottom:10px}
+.q{font-size:26px;font-weight:700;font-family:"Baloo 2",Inter,sans-serif;line-height:1.2}
+.q.my{font-size:clamp(34px,10vw,48px);font-family:Padauk,sans-serif;font-weight:700}
+.rom{font-size:18px;color:var(--mute);margin-top:4px;font-style:italic}
+.tip{background:var(--panel);border-radius:14px;padding:10px 14px;margin-top:14px;font-size:14.5px}
+.au{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.spk{background:var(--plumbg);color:#fff;width:48px;height:48px;border-radius:50%;display:inline-grid;place-items:center}
+.spk svg{width:22px;height:22px}
+.slow{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:0 14px;font-size:14px;font-weight:600;min-height:40px}
+.bigplay{width:110px;height:110px;margin:6px 0}
+.bigplay svg{width:46px;height:46px}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opt{background:var(--panel);text-align:left;padding:12px 16px;border:2px solid var(--line);font-size:17px}
+.opt.my{font-size:22px;font-family:Padauk,sans-serif;padding:8px 16px}
+.opt .s{display:block}
+.opt .r{display:block;font-family:Inter,sans-serif;font-size:13px;color:var(--mute);font-style:italic}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--panel))}
+.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--panel))}
+.foot{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.foot button{font-weight:700;font-size:17px;padding:14px}
+.b1{background:var(--plumbg);color:#fff;grid-column:1/-1}
+.b2{background:var(--panel)}
+.b3{background:var(--gold);color:#2a0e22}
+.fb{font-weight:700;margin:14px 0 0;min-height:1.6em}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+.fb small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.94);opacity:.4}100%{transform:none;opacity:1}}
+.ctx{font-style:italic;color:var(--mute);margin-bottom:12px}
+.bub{background:var(--panel);border-radius:20px 20px 20px 6px;padding:14px 16px;border:2px solid var(--line)}
+.who{font-size:13px;font-weight:700;color:var(--plum)}
+.bub .my{font-size:30px;font-weight:700}
+.tr{background:none;border:0;color:var(--plum);font-weight:600;font-size:14px;padding:0;min-height:32px;text-decoration:underline}
+.ask{font-weight:700;margin:18px 0 0}
+.svs{font-size:17px;margin-top:6px;color:var(--mute)}
+.rec{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;background:var(--red);color:#fff;font-weight:700;font-size:18px;padding:16px;border-radius:18px}
+.rec svg{width:24px;height:24px}
+.rec.on{animation:pulse 1s ease-in-out infinite}
+.rec:disabled{opacity:.45}
+@keyframes pulse{50%{transform:scale(.97);opacity:.8}}
+.res{margin-top:18px}
+.sc{display:flex;align-items:center;gap:16px}
+.ring{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.ring b{width:68px;height:68px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:800 28px "Baloo 2",sans-serif}
+.parts{flex:1;display:grid;gap:6px;font-size:13.5px}
+.parts>div{display:grid;grid-template-columns:4.2em minmax(0,1fr) 2.2em;align-items:center;gap:8px}
+.parts .bar i{background:var(--plum)}
+.syls{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sy{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-width:64px;font-weight:700}
+.sy.len{border-color:var(--red)}.sy.pitch{border-color:var(--gold)}.sy.sound{border-color:var(--plum)}
+.sy .bar{height:5px;margin-top:4px}.sy .bar i{background:var(--mute)}.sy .bar.u i{background:var(--red)}
+.sy.ok .bar.u i{background:var(--ok)}
+.tips{margin:14px 0 0;padding-left:20px}
+.tips li{margin:6px 0}
+.legend{font-size:12.5px;color:var(--mute);margin-top:6px}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px}
+.cv{width:100%;height:150px;display:block;background:var(--panel);border-radius:14px;margin-top:4px}
+.cvl{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-top:6px}
+.cvl i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ab button{background:var(--panel);border:2px solid var(--line);font-weight:700;font-size:15px}
+.ab .me{border-color:var(--red)}
+.sc{margin-top:18px}
+.ring{width:64px;height:64px}.ring b{width:50px;height:50px;font-size:21px}
+h4{font:700 15px Inter,sans-serif;margin:18px 0 4px}
+</style>
+<section class="wrap ses" id="ses" hidden>
+  <div class="top">
+    <button class="x" id="quit" aria-label="Avsluta">✕</button>
+    <div class="prog"><i id="prog" style="width:0"></i></div>
+    <span class="combo" id="combo"></span>
+    <button class="x" id="snd" hidden aria-label="Automatisk uppläsning"></button>
+  </div>
+  <div class="card" id="card"></div>
+  <div class="foot" id="foot"></div>
+</section>
+
+<style>
+.done{padding-block:40px;text-align:center}
+.done h2{font-size:40px}
+.done .big{font-size:58px;color:var(--plum);font-weight:700}
+.nums{display:flex;justify-content:center;gap:24px;margin:18px 0}
+.nums div{font-size:14px;color:var(--mute)}
+.nums b{display:block;font-size:32px;color:var(--ink);font-family:"Baloo 2",sans-serif}
+.dare{background:var(--gold);color:#2a0e22;border-radius:20px;padding:18px;margin:22px 0;text-align:left}
+.dare .my{font-size:30px;font-weight:700;color:#5b1640}
+</style>
+<section class="wrap done" id="done" hidden></section>
+
+<style>
+.dv{padding-block:16px 40px}
+.dv h2{font-size:30px;margin:12px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.row .my{font-size:24px;font-weight:700}
+.row .sv{font-weight:600}
+.row .rr{color:var(--mute);font-style:italic;font-size:14px}
+.row .t{grid-column:1/-1;font-size:13.5px;color:var(--mute)}
+.row .au{margin:0;flex-direction:column}
+.dots{display:flex;gap:3px;margin-top:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--red)}
+.tog{background:var(--panel);padding:8px 14px;font-weight:600;font-size:14px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;z-index:9}
+</style>
+<section class="wrap dv" id="dv" hidden></section>
+<div class="toast" id="toast" hidden></div>
+
+<script src="data.js"></script>
+<script src="analys.js"></script>
+<script>
+{
+const DECKS=window.DECKS||[],SCENES=window.SCENES||[];
+const ALL={},DECKOF={},GRAM={};
+DECKS.forEach(d=>d.cards.forEach(c=>{ALL[c[0]]={id:c[0],my:c[1],r:c[2],sv:c[3],tip:c[4],say:c[5]||c[1]};DECKOF[c[0]]=d.id;if(d.gram)GRAM[c[0]]=1}));
+const LINES={};
+SCENES.forEach(s=>s.steps.forEach(st=>{if(st.line){const[l0,l1,l2,l3]=st.line;LINES[l0]={id:l0,my:l1,r:l2,sv:l3,say:l1,v:st.v}}}));
+const INT=[0,1,2,4,8,16,32];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const today=()=>ymd(new Date());
+const dayNum=n=>Math.round(new Date(Math.floor(n/10000),Math.floor(n/100)%100-1,n%100).getTime()/864e5);
+const addDays=k=>{const d=new Date();d.setDate(d.getDate()+k);return ymd(d)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Sparat läge ---------- */
+let S={v:1,cards:{},xp:0,streak:0,last:0,on:["hej","fam","mat"],scen:{}};
+try{const l=JSON.parse(localStorage.getItem("bur-v1")||"null");if(l&&l.v===1)S=Object.assign(S,l)}catch(e){}
+S.scen=S.scen||{};
+let docRef=null,saving=false,again=false,saveT=null;
+function save(){
+  try{localStorage.setItem("bur-v1",JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(push,1200);
+}
+async function push(){
+  if(!docRef)return;
+  if(saving){again=true;return}
+  saving=true;
+  try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}
+  saving=false;if(again){again=false;push()}
+}
+(async()=>{
+  try{
+    const c=window.claude;if(!c?.use)return;
+    const [d,u]=await Promise.all([c.use("db"),c.use("user")]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    const ref=d.doc("data/users/"+id+"/burmese/progress");
+    const snap=await ref.get();
+    const r=snap.exists?snap.data():null;
+    if(r&&r.v===1&&(r.xp||0)>=(S.xp||0)){S=Object.assign({},S,JSON.parse(JSON.stringify(r)));S.scen=S.scen||{};try{localStorage.setItem("bur-v1",JSON.stringify(S))}catch(e){}if(!$("home").hidden)renderHome()}
+    docRef=ref;if(!r||(r.xp||0)<(S.xp||0))push();
+  }catch(e){}
+})();
+
+/* ---------- Ljud: inspelade MP3-filer först, annars röst ---------- */
+const AUD={};let nAud=0;
+const player=new Audio();player.preload="auto";
+let tts=null,ttsOK=true,curId=null;
+const TTSV={me:"rounded",f:"airy",m:"glassy"};
+const spkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const muteSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
+fetch("audio/manifest.json").then(r=>r.ok?r.json():null).then(m=>{
+  if(m&&Array.isArray(m.ids)){m.ids.forEach(i=>{if(typeof i==="string")AUD[i]=1});nAud=m.ids.length}
+  audioNote();updSnd();
+}).catch(()=>{audioNote()});
+(async()=>{try{tts=await window.claude?.use?.("tts")}catch(e){tts=null}
+  if(!tts)return;
+  try{tts.onLine(({id})=>{if(id&&id!==curId)try{tts.stop()}catch(e){}})}catch(e){}
+  audioNote();updSnd();
+})();
+const item=id=>ALL[id]||LINES[id];
+const canPlay=id=>!!AUD[id]||!!(tts&&ttsOK);
+function audioNote(){const n=$("audio-src");if(n)n.textContent=nAud?`Ljud: ${nAud} inspelade fraser med Microsofts burmesiska röster.`:(tts?"Ljud: Claudes röst (kan variera lite mellan gångerna).":"")}
+function stopSpeech(){curId=null;try{player.pause()}catch(e){}try{tts?.stop()}catch(e){}}
+function say(id,slow){
+  const it=item(id);if(!it)return;
+  stopSpeech();curId=id;
+  if(AUD[id]){
+    player.src=`audio/${id}${slow?"-slow":""}.mp3`;
+    player.play().catch(()=>{});return;
+  }
+  if(!tts||!ttsOK)return;
+  const voice=TTSV[it.v||"me"];
+  tts.speak([{text:it.say,id,voice,language:"my",rate:slow?.7:1}]).catch(e=>{
+    const k=e&&e.code;
+    if(k==="not_granted"){ttsOK=false;updSnd()}
+    else if(k==="rate_limited")toast("Vänta en stund och prova igen");
+  });
+}
+function autoSay(id){if(S.auto!==false&&canPlay(id))say(id)}
+const audBtns=(id,big)=>canPlay(id)?`<div class="au"><button class="spk${big?" bigplay":""}" data-say="${id}" aria-label="Lyssna">${spkSvg}</button><button class="slow" data-say="${id}" data-slow="1">Långsamt</button></div>`:"";
+function updSnd(){const b=$("snd");if(!b)return;b.hidden=!(nAud||(tts&&ttsOK));const on=S.auto!==false;b.innerHTML=on?spkSvg:muteSvg;b.setAttribute("aria-label",on?"Stäng av automatisk uppläsning":"Slå på automatisk uppläsning");b.style.opacity=on?1:.55}
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- Start ---------- */
+const learned=()=>Object.keys(S.cards).filter(id=>ALL[id]&&S.cards[id].b>=3).length;
+function streakNow(){return S.days||0}
+const dueIds=()=>{const t=today();return Object.keys(S.cards).filter(id=>ALL[id]&&S.cards[id].d<=t)};
+function renderHome(){
+  document.body.classList.toggle("ns",!S.script);
+  $("s-xp").textContent=S.xp;$("s-streak").textContent=streakNow();$("s-learned").textContent=learned();
+  const due=dueIds().length;
+  $("go-t").textContent=S.last===today()?"Kör ett pass till":"Starta dagens pass";
+  $("go-s").textContent=(due?due+" att repetera · ":"")+"cirka 3 minuter";
+  $("scenes").innerHTML=SCENES.map(s=>{const b=S.scen[s.id];return `<button class="scene" data-scene="${s.id}"><div><h3>${esc(s.name)}</h3><span>${esc(s.sub)} · ${s.steps.length} repliker</span></div>${b?`<b>${b}/${s.steps.length}</b>`:`<b>Spela</b>`}</button>`}).join("");
+  $("decks").innerHTML=DECKS.map(d=>{
+    const n=d.cards.length,k=d.cards.filter(c=>(S.cards[c[0]]?.b||0)>=3).length,seen=d.cards.filter(c=>S.cards[c[0]]).length;
+    return `<button class="deck${S.on.includes(d.id)?" on":""}" data-deck="${d.id}"><span class="g my" lang="my">${esc(d.g)}</span><h3>${esc(d.name)}</h3><span>${esc(d.sub)} · ${seen}/${n} sedda</span><div class="bar"><i style="width:${Math.round(k/n*100)}%"></i></div></button>`}).join("");
+}
+function show(v){stopSpeech();if(typeof stopRec==="function")stopRec();["home","home-hero","ses","done","dv"].forEach(x=>$(x).hidden=true);
+  if(v==="home"){$("home").hidden=false;$("home-hero").hidden=false;renderHome()}else $(v).hidden=false;window.scrollTo(0,0)}
+
+/* ---------- Dagens pass ---------- */
+let sess=null,scn=null;
+function kindFor(id){
+  // Kärnan är att säga det själv. Igenkänning är sekundär.
+  if(GRAM[id])return pick(["mc-my","mc-sv"]);
+  const k=["flip","flip","flip","flip","flip","mc-my"];if(canPlay(id))k.push("listen","listen");else k.push("mc-sv");
+  return pick(k);
+}
+function buildSession(){
+  const due=shuffle(dueIds()).slice(0,8);
+  const pool=DECKS.filter(d=>S.on.includes(d.id)).flatMap(d=>d.cards.map(c=>c[0])).filter(id=>!S.cards[id]);
+  const fresh=pool.slice(0,Math.min(5,Math.max(2,10-due.length)));
+  let rev=due.slice();
+  if(rev.length+fresh.length<8){const extra=shuffle(Object.keys(S.cards).filter(id=>ALL[id]&&!rev.includes(id)));rev=rev.concat(extra.slice(0,8-rev.length-fresh.length))}
+  const R=shuffle(rev).map(id=>({id,k:kindFor(id)}));
+  const q=[];
+  fresh.forEach(id=>{q.push({id,k:"intro"});if(R.length)q.push(R.shift());q.push({id,k:GRAM[id]?"mc-sv":"flip"});if(R.length)q.push(R.shift())});
+  q.push(...R);
+  sess={q,i:0,ok:0,tot:0,combo:0,xp:0,missed:{}};
+}
+function start(){
+  buildSession();
+  if(!sess.q.length){toast("Välj minst ett tema");sess=null;return}
+  show("ses");step();
+}
+function distract(id){
+  const same=DECKS.find(x=>x.id===DECKOF[id]).cards.map(c=>c[0]).filter(x=>x!==id);
+  let p=shuffle(same).slice(0,3);
+  if(p.length<3)p=p.concat(shuffle(Object.keys(ALL).filter(x=>x!==id&&!p.includes(x)&&!GRAM[x])).slice(0,3-p.length));
+  return shuffle([id,...p]);
+}
+const praise=()=>pick(["Snyggt!","Exakt!","Kaung deh!","Rätt!","Hoke-keh!"]);
+function pop(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+function step(){
+  stopSpeech();
+  const it=sess.q[sess.i];
+  $("prog").style.width=Math.round(sess.i/sess.q.length*100)+"%";
+  $("combo").textContent=sess.combo>=3?sess.combo+" i rad":"";
+  if(!it){finish();return}
+  const c=ALL[it.id],card=$("card"),foot=$("foot");
+  delete card.dataset.locked;pop(card);foot.innerHTML="";
+  if(it.k==="intro"){
+    card.innerHTML=`<div class="kind">${GRAM[c.id]?"Nytt mönster":"Ny fras"}</div><div class="q my" lang="my">${esc(c.my)}</div><div class="rom">${esc(c.r)}</div><div class="q" style="margin-top:14px;font-size:22px">${esc(c.sv)}</div>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:""}${audBtns(c.id)}`;
+    foot.innerHTML=`<button class="b1" id="nx">Jag har den, testa mig</button>`;
+    $("nx").onclick=()=>{sess.i++;step()};
+    autoSay(c.id);
+  }else if(it.k==="flip"){
+    card.innerHTML=`<div class="kind">Säg det högt på burmesiska, sedan visa</div><div class="q">${esc(c.sv)}</div><div id="ans"></div>`;
+    foot.innerHTML=`<button class="b1" id="rv">Visa svaret</button>`;
+    $("rv").onclick=()=>{
+      $("ans").innerHTML=`<div class="q my" lang="my" style="margin-top:18px">${esc(c.my)}</div><div class="rom">${esc(c.r)}</div>${audBtns(c.id)}`;
+      foot.innerHTML=`<button class="b2" id="no">Fel eller tvekade</button><button class="b3" id="yes">Sa rätt</button>`;
+      $("no").onclick=()=>grade(it,false);$("yes").onclick=()=>grade(it,true);
+      autoSay(c.id);
+    };
+  }else{
+    const opts=distract(it.id);
+    const toMy=it.k==="mc-sv",listen=it.k==="listen"&&canPlay(it.id);
+    let head;
+    if(toMy)head=`<div class="kind">Hur säger man</div><div class="q">${esc(c.sv)}</div>`;
+    else if(listen)head=`<div class="kind">Lyssna. Vad betyder det?</div>${audBtns(c.id,true)}<div id="reveal"></div>`;
+    else head=`<div class="kind">Vad betyder</div><div class="q my" lang="my">${esc(c.my)}</div><div class="rom">${esc(c.r)}</div>${audBtns(c.id)}`;
+    card.innerHTML=head+`<div class="opts">${opts.map(o=>toMy
+      ?`<button class="opt my" data-o="${o}"><span class="s" lang="my">${esc(ALL[o].my)}</span><span class="r">${esc(ALL[o].r)}</span></button>`
+      :`<button class="opt" data-o="${o}">${esc(ALL[o].sv)}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    if(!toMy)autoSay(c.id);
+    card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(card.dataset.locked)return;card.dataset.locked=1;
+      const right=b.dataset.o===it.id;
+      card.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o===it.id)x.classList.add("good")});
+      if(!right)b.classList.add("bad");
+      if(listen)$("reveal").innerHTML=`<div class="q my" lang="my">${esc(c.my)}</div><div class="rom">${esc(c.r)}</div>`;
+      $("fb").className="fb "+(right?"ok":"no");
+      $("fb").textContent=right?praise():"Rätt svar: "+c.sv+(toMy?" = "+c.r:"");
+      foot.innerHTML=`<button class="b1" id="nx">Fortsätt</button>`;
+      $("nx").onclick=()=>grade(it,right);
+      if(toMy)autoSay(it.id);
+    });
+  }
+}
+function grade(it,right){
+  const c=S.cards[it.id]||{b:0,d:0,s:0};
+  sess.tot++;
+  if(right){sess.ok++;sess.combo++;const g=10+(sess.combo>=3?5:0);sess.xp+=g;S.xp+=g;
+    if(!sess.missed[it.id])c.b=Math.min(c.b+1,INT.length-1);
+    c.d=addDays(INT[c.b]);
+  }else{sess.combo=0;c.b=1;c.d=today();
+    if(!sess.missed[it.id]){sess.missed[it.id]=1;sess.q.push({id:it.id,k:GRAM[it.id]?"mc-sv":"flip"})}}
+  c.s=(c.s||0)+1;S.cards[it.id]=c;
+  bumpStreak();save();sess.i++;step();
+}
+function bumpStreak(){const t=today();if(S.last!==t){S.days=(S.days||S.streak||0)+1;S.last=t}}
+function finish(){
+  const known=Object.keys(S.cards).filter(id=>ALL[id]&&!GRAM[id]&&S.cards[id].b>=2);
+  const from=known.length?known:Object.keys(S.cards).filter(id=>ALL[id]&&!GRAM[id]);
+  const dare=from.length?ALL[pick(from)]:null;
+  $("done").innerHTML=`<div class="big my" lang="my">ကောင်းတယ်</div><h2>Bra jobbat!</h2>
+   <div class="nums"><div><b>+${sess.xp}</b>XP</div><div><b>${sess.ok}/${sess.tot}</b>rätt</div><div><b>${streakNow()}</b>dagar övat</div></div>
+   ${dare?`<div class="dare"><div style="font-weight:700;font-size:14px">Testa på riktigt idag</div><div class="my" lang="my">${esc(dare.my)}</div><div><i>${esc(dare.r)}</i> · ${esc(dare.sv)}</div></div>`:""}
+   <div class="foot"><button class="b2" id="home2">Till start</button><button class="b3" id="more">Ett pass till</button></div>`;
+  sess=null;show("done");
+  $("home2").onclick=()=>show("home");$("more").onclick=start;
+}
+
+/* ---------- Rollspel ---------- */
+function startScene(sid){scn={sid,i:0,ok:0,xp:0};show("ses");sceneStep()}
+function sceneStep(){
+  stopSpeech();
+  const sc=SCENES.find(s=>s.id===scn.sid),st=sc.steps[scn.i],card=$("card"),foot=$("foot");
+  $("prog").style.width=Math.round(scn.i/sc.steps.length*100)+"%";$("combo").textContent="";
+  if(!st){sceneDone(sc);return}
+  delete card.dataset.locked;pop(card);foot.innerHTML="";
+  const L=st.line?LINES[st.line[0]]:null;
+  const opts=shuffle([st.ans,...st.wrong]);
+  card.innerHTML=`${st.ctx?`<div class="ctx">${esc(st.ctx)}</div>`:""}
+    ${L?`<div class="bub"><div class="who">${esc(st.who)}</div><div class="my" lang="my">${esc(L.my)}</div><div class="rom">${esc(L.r)}</div><button class="tr" id="trb">Visa översättning</button><div id="trt" hidden>${esc(L.sv)}</div>${audBtns(L.id)}</div>`:""}
+    <div class="ask">${L?"Vad svarar du?":"Vad säger du?"}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt my" data-o="${o}"><span class="s" lang="my">${esc(ALL[o].my)}</span><span class="r">${esc(ALL[o].r)}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+  if(L){$("trb").onclick=()=>{$("trt").hidden=false;$("trb").hidden=true};autoSay(L.id)}
+  card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(card.dataset.locked)return;card.dataset.locked=1;
+    const right=b.dataset.o===st.ans;
+    card.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o===st.ans)x.classList.add("good")});
+    if(!right)b.classList.add("bad");
+    if(L){$("trt").hidden=false;$("trb").hidden=true}
+    if(right){scn.ok++;scn.xp+=15;S.xp+=15}
+    const fb=$("fb");fb.className="fb "+(right?"ok":"no");
+    fb.innerHTML=`${right?praise():"Inte riktigt."}<small>Du säger: ${esc(ALL[st.ans].sv)}. ${esc(st.why)}</small>`;
+    foot.innerHTML=`<button class="b1" id="nx">Fortsätt</button>`;
+    $("nx").onclick=()=>{scn.i++;sceneStep()};
+    autoSay(st.ans);
+  });
+}
+function sceneDone(sc){
+  const prev=S.scen[sc.id]||0;S.scen[sc.id]=Math.max(prev,scn.ok);bumpStreak();save();
+  const n=sc.steps.length,perfect=scn.ok===n;
+  $("done").innerHTML=`<div class="big my" lang="my">${perfect?"တော်လိုက်တာ":"ကောင်းတယ်"}</div><h2>${perfect?"Perfekt samtal!":"Bra kämpat!"}</h2>
+   <div class="nums"><div><b>${scn.ok}/${n}</b>rätt svar</div><div><b>+${scn.xp}</b>XP</div></div>
+   <p>${perfect?"Taw lait ta betyder \"vad duktig\". Det är vad familjen kommer säga.":"Kör igen. Repliker du missar sitter bättre andra gången."}</p>
+   <div class="foot"><button class="b2" id="home2">Till start</button><button class="b3" id="again">Spela igen</button></div>`;
+  const sid=scn.sid;scn=null;show("done");
+  $("home2").onclick=()=>show("home");$("again").onclick=()=>startScene(sid);
+}
+
+/* ---------- Uttalsträning ---------- */
+const micSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+let inFrame=true;try{inFrame=window.self!==window.top}catch(e){}
+const liveMic=!inFrame&&!!(navigator.mediaDevices?.getUserMedia)&&!!window.MediaRecorder;
+let pr=null;const refPCM={};let userUrl=null,rec=null;
+function startPron(list){if(!list.length){toast("Inga fraser att öva än");return}sess=null;scn=null;pr={list,i:0};show("ses");pronStep()}
+function pronList(){
+  const seen=Object.keys(S.cards).filter(id=>ALL[id]&&!GRAM[id]);
+  const base=seen.length?seen:DECKS.filter(d=>!d.gram&&S.on.includes(d.id)).flatMap(d=>d.cards.map(c=>c[0]));
+  return shuffle(base.slice()).sort((a,b)=>((S.pron?.[a]?.best)||0)-((S.pron?.[b]?.best)||0)).slice(0,5);
+}
+function pronStep(){
+  stopSpeech();stopRec();
+  const id=pr.list[pr.i],card=$("card"),foot=$("foot");
+  $("prog").style.width=Math.round(pr.i/pr.list.length*100)+"%";$("combo").textContent="";
+  if(!id){pr=null;show("home");toast("Bra jobbat med uttalet!");return}
+  const c=ALL[id],ready=!!AUD[id]&&!!window.Uttal,best=S.pron?.[id]?.best;
+  pop(card);
+  card.innerHTML=`<div class="kind">Uttal · säg frasen högt${best!=null?` · ditt bästa: ${best}`:""}</div>
+    <div class="q my" lang="my">${esc(c.my)}</div><div class="rom">${esc(c.r)}</div><div class="svs">${esc(c.sv)}</div>
+    ${audBtns(id)}
+    <button class="rec" id="rec" ${ready?"":"disabled"}>${micSvg}<span id="rec-t">${liveMic?"Spela in":"Spela in eller välj ljudfil"}</span></button>
+    <input type="file" id="file" accept="audio/*" capture hidden>
+    <div class="res" id="res">${ready?(liveMic?"":`<p class="note">Appen får inte använda mikrofonen direkt här inne. Spela in med telefonens röstmemo (eller inspelningen som öppnas) och välj filen.</p>`):`<p class="note">Uttalsanalysen behöver ljudpaketet, alltså MP3-filerna från skriptet. Så fort de finns i appen fungerar den här.</p>`}</div>`;
+  const last=pr.i===pr.list.length-1;
+  foot.innerHTML=pr.list.length>1?`<button class="b2" id="skip">Hoppa över</button><button class="b3" id="nx">${last?"Klar":"Nästa"}</button>`:`<button class="b1" id="nx">Klar</button>`;
+  $("nx").onclick=()=>{pr.i++;pronStep()};
+  if($("skip"))$("skip").onclick=()=>{pr.i++;pronStep()};
+  $("rec").onclick=()=>{if(!ready)return;if(liveMic)toggleRec(id);else $("file").click()};
+  $("file").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)analyze(id,f);e.target.value=""};
+  autoSay(id);
+}
+function stopRec(){if(rec&&rec.r&&rec.r.state!=="inactive"){rec.cancel=true;try{rec.r.stop()}catch(e){}}rec=null}
+async function toggleRec(id){
+  if(rec){rec.r.stop();return}
+  stopSpeech();
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch(e){toast("Fick inte använda mikrofonen");return}
+  const r=new MediaRecorder(stream),chunks=[];rec={r,cancel:false};const me=rec;
+  r.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearTimeout(me.t);const b=$("rec");if(b){b.classList.remove("on");$("rec-t").textContent="Spela in igen"}if(rec===me)rec=null;if(!me.cancel)analyze(id,new Blob(chunks,{type:r.mimeType||"audio/webm"}))};
+  r.start();me.t=setTimeout(()=>{if(r.state==="recording")r.stop()},8000);
+  $("rec").classList.add("on");$("rec-t").textContent="Spelar in… tryck för att stoppa";
+}
+async function analyze(id,blob){
+  const res=$("res");if(!res)return;
+  res.innerHTML=`<p class="note">Lyssnar och jämför…</p>`;
+  try{
+    if(!refPCM[id])refPCM[id]=await Uttal.decode(await (await fetch(`audio/${id}.mp3`)).arrayBuffer());
+    const user=await Uttal.decode(await blob.arrayBuffer());
+    const r=Uttal.compare(refPCM[id],user,ALL[id].r);
+    if(pr==null||pr.list[pr.i]!==id)return;
+    if(userUrl)URL.revokeObjectURL(userUrl);userUrl=URL.createObjectURL(blob);
+    if(r.error){res.innerHTML=`<p class="fb no">${esc(r.error)}</p>`;return}
+    S.pron=S.pron||{};const p=S.pron[id]||{};p.best=Math.max(p.best||0,r.score);p.last=r.score;p.n=(p.n||0)+1;S.pron[id]=p;
+    const g=r.score>=75?15:5;S.xp+=g;bumpStreak();save();
+    const col=r.score>=75?"var(--ok)":r.score>=55?"var(--gold)":"var(--red)";
+    const part=(n,v)=>`<div><span>${n}</span><div class="bar"><i style="width:${v??0}%"></i></div><b>${v??"–"}</b></div>`;
+    const tot=s=>r.syl.reduce((a,x)=>a+x[s],0),mx=Math.max(...r.syl.map(x=>Math.max(x.f/tot("f"),x.u/tot("u"))));
+    res.innerHTML=`<h4>Tonkurva</h4><svg class="cv" id="cv" role="img" aria-label="Din tonhöjd jämfört med rösten"></svg>
+      <div class="cvl"><span><i style="background:var(--mute)"></i>Rösten</span><span><i style="background:var(--red)"></i>Du</span><span>upp = högre ton</span></div>
+      <div class="ab"><button class="me" id="me">Lyssna på dig</button><button data-say="${id}">Lyssna på rösten</button></div>
+      <h4>Stavelser</h4>
+      <div class="syls">${r.syl.map(x=>`<div class="sy ${x.status}">${esc(x.label)}<div class="bar"><i style="width:${Math.round(x.f/tot("f")/mx*100)}%"></i></div><div class="bar u"><i style="width:${Math.round(x.u/tot("u")/mx*100)}%"></i></div></div>`).join("")}</div>
+      <div class="legend">Grå stapel: rösten · färgad: du. Röd ram = längd, gul = tonhöjd, lila = ljudet.</div>
+      ${r.tips.length?`<ul class="tips">${r.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="fb ok">Inget tydligt fel att anmärka på.</p>`}
+      <div class="sc"><div class="ring" style="--p:${r.score};--c:${col}"><b>${r.score}</b></div>
+      <div class="parts">${part("Rytm",r.rytm)}${part("Melodi",r.melodi)}${part("Ljud",r.ljud)}</div></div>
+      <p class="note">${r.exact?"":"Stavelserna kunde bara delas upp ungefärligt i den här frasen. "}Poängen är en grov uppskattning. Lita mest på ditt öra: lyssna på dig och rösten efter varandra, och titta på tonkurvan.</p>`;
+    drawCurve($("cv"),r.curve);
+    $("me").onclick=()=>{stopSpeech();player.src=userUrl;player.play().catch(()=>{})};
+    $("rec-t").textContent=liveMic?"Spela in igen":"Spela in igen eller välj ny fil";
+  }catch(e){res.innerHTML=`<p class="fb no">Kunde inte läsa ljudet. Prova att spela in igen, gärna som en vanlig ljudfil (m4a, mp3 eller wav).</p>`}
+}
+
+function drawCurve(svg,cv){
+  if(!svg||!cv)return;
+  const draw=()=>{
+    const W=svg.clientWidth||340,H=150,pad=8,n=cv.n;
+    const vals=[...cv.ref,...cv.usr].filter(v=>v!=null);
+    const lo=Math.max(-10,Math.min(-3,...vals)),hi=Math.min(10,Math.max(3,...vals));
+    const X=i=>pad+(W-2*pad)*i/Math.max(1,n-1),Y=v=>H-22-(H-34)*(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo);
+    const path=a=>{let d="",on=false;a.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);on=true});return d};
+    const lines=cv.bounds.slice(1).map(b=>`<line x1="${X(b)}" x2="${X(b)}" y1="6" y2="${H-20}" stroke="var(--line)" stroke-width="2"/>`).join("");
+    const ends=[...cv.bounds.slice(1),n];
+    const labs=cv.labels.map((l,k)=>`<text x="${(X(cv.bounds[k])+X(ends[k]))/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${esc(l)}</text>`).join("");
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    svg.innerHTML=lines+labs+`<path d="${path(cv.ref)}" fill="none" stroke="var(--mute)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="${path(cv.usr)}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  };
+  draw();try{const ro=new ResizeObserver(draw);ro.observe(svg)}catch(e){}
+}
+
+/* ---------- Temavy ---------- */
+function openDeck(did){
+  const d=DECKS.find(x=>x.id===did),on=S.on.includes(did);
+  $("dv").innerHTML=`<button class="x" id="back" aria-label="Tillbaka">←</button><h2>${esc(d.name)}</h2>
+   <button class="tog" id="tog">${on?"Med i dagens pass ✓":"Lägg till i dagens pass"}</button>
+   ${d.cards.map(c=>{const b=S.cards[c[0]]?.b||0;return `<div class="row"><div><div class="my" lang="my">${esc(c[1])}</div><div class="rr">${esc(c[2])}</div><div class="sv">${esc(c[3])}</div><div class="dots">${[1,2,3,4,5].map(n=>`<i class="${b>=n?"f":""}"></i>`).join("")}</div></div><div class="au">${canPlay(c[0])?`<button class="spk" data-say="${c[0]}" aria-label="Lyssna">${spkSvg}</button>`:""}${d.gram?"":`<button class="spk" style="background:var(--red)" data-pron="${c[0]}" aria-label="Öva uttal">${micSvg}</button>`}</div>${c[4]?`<div class="t">${esc(c[4])}</div>`:""}</div>`}).join("")}`;
+  show("dv");
+  $("back").onclick=()=>show("home");
+  $("tog").onclick=()=>{S.on=on?S.on.filter(x=>x!==did):[...S.on,did];save();openDeck(did)};
+}
+
+document.addEventListener("click",e=>{
+  const s=e.target.closest("[data-say]");if(s){say(s.dataset.say,!!s.dataset.slow);return}
+  const d=e.target.closest("[data-deck]");if(d){openDeck(d.dataset.deck);return}
+  const sc=e.target.closest("[data-scene]");if(sc){startScene(sc.dataset.scene);return}
+  const pz=e.target.closest("[data-pron]");if(pz)startPron([pz.dataset.pron]);
+});
+$("go").onclick=start;
+$("quit").onclick=()=>{sess=null;scn=null;pr=null;show("home")};
+$("pron").onclick=()=>startPron(pronList());
+/* Export och import av framsteg */
+$("exp").onclick=()=>{
+  const txt=JSON.stringify({app:"burmesiska",v:1,saved:new Date().toISOString(),S});
+  const done=m=>{$("iomsg").textContent=m};
+  (navigator.clipboard?.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>done("Kopierat! Klistra in det i den andra appen."),()=>{const t=$("iot");t.hidden=false;t.value=txt;t.select();done("Markera och kopiera texten ovan.")});
+  if(!inFrame){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="burmesiska-framsteg.json";a.click()}catch(e){}}
+};
+$("imp").onclick=()=>{const t=$("iot");t.hidden=false;t.value="";t.focus();$("impgo").hidden=false;$("iomsg").textContent="Importen ersätter framstegen i den här appen."};
+$("impgo").onclick=()=>{
+  try{const o=JSON.parse($("iot").value.trim());const n=o&&o.S;
+    if(!n||n.v!==1||typeof n.cards!=="object")throw 0;
+    S=Object.assign({v:1,cards:{},xp:0,on:["hej","fam","mat"],scen:{}},n);save();applyScript();renderHome();
+    $("iot").hidden=true;$("impgo").hidden=true;$("iomsg").textContent=`Klart! ${Object.keys(S.cards).length} kort och ${S.xp} XP importerade.`;
+  }catch(e){$("iomsg").textContent="Det där ser inte ut som exporterade framsteg. Kopiera hela texten och försök igen."}
+};
+/* Offline: bara när appen körs som egen webbsida (GitHub Pages) */
+if(!inFrame&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+const applyScript=()=>{document.body.classList.toggle("ns",!S.script);$("scr").checked=!!S.script};
+$("scr").onchange=e=>{S.script=e.target.checked;save();applyScript()};
+$("snd").onclick=()=>{S.auto=S.auto===false;save();updSnd();if(S.auto===false)stopSpeech()};
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({sess,scn}));
+const boot=data=>{
+  if(data&&data.sess){sess=data.sess;show("ses");step()}
+  else if(data&&data.scn&&SCENES.some(s=>s.id===data.scn.sid)){scn=data.scn;show("ses");sceneStep()}
+  else renderHome();
+  updSnd();applyScript();
+};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
